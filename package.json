@@ -1,0 +1,14 @@
+{
+  "name": "sabari-socket-server",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "start": "tsx socket-server.ts",
+    "dev": "tsx watch socket-server.ts"
+  },
+  "dependencies": {
+    "mongoose": "^9.7.3",
+    "socket.io": "^4.8.3",
+    "tsx": "^4.22.5"
+  }
+}
