@@ -1,3 +1,4 @@
+import { createServer } from "http"
 import { Server } from "socket.io"
 import mongoose from "mongoose"
 
@@ -30,7 +31,17 @@ async function main() {
     console.log("[Socket.IO] Connected to MongoDB")
   }
 
-  const io = new Server(PORT, {
+  const httpServer = createServer((req, res) => {
+    if (req.url === "/health") {
+      res.writeHead(200, { "Content-Type": "application/json" })
+      res.end(JSON.stringify({ status: "ok", timestamp: new Date().toISOString() }))
+    } else {
+      res.writeHead(404)
+      res.end()
+    }
+  })
+
+  const io = new Server(httpServer, {
     cors: {
       origin: process.env.CORS_ORIGIN || "*",
       methods: ["GET", "POST"],
@@ -40,7 +51,10 @@ async function main() {
     pingTimeout: 5000,
   })
 
-  console.log(`[Socket.IO] Server running on port ${PORT}`)
+  httpServer.listen(PORT, () => {
+    console.log(`[Socket.IO] Server running on port ${PORT}`)
+    console.log(`[Socket.IO] Health check: http://localhost:${PORT}/health`)
+  })
 
   const vehicleRooms = new Map<string, string>()
 
